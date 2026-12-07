@@ -49,13 +49,13 @@ export interface ChainAdapter {
 }
 
 export class ViemChainAdapter implements ChainAdapter {
-  constructor(private publicClient: PublicClient, private walletClient: WalletClient, private contract: Address, private account: Address, private timeoutMs = 120_000) {}
+  constructor(private publicClient: PublicClient, private walletClient: WalletClient, private contract: Address, private timeoutMs = 120_000) {}
   verdict(invoice: ParsedInvoice) {
     return this.publicClient.readContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'verdict', args: [invoice.payeeName, invoice.payeeAddress, invoice.agentId] }).then(Number)
   }
   async pay(invoice: ParsedInvoice, invoiceHash: Hash, amountUnits: bigint) {
     // Aevum tooling uses legacy (type 0) transactions, like the starter kit.
-    return this.walletClient.writeContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'payInvoice', args: [invoiceHash, invoice.payeeName, invoice.payeeAddress, invoice.agentId, amountUnits], account: this.account, chain: this.walletClient.chain, type: 'legacy' })
+    return this.walletClient.writeContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'payInvoice', args: [invoiceHash, invoice.payeeName, invoice.payeeAddress, invoice.agentId, amountUnits], account: this.walletClient.account!, chain: this.walletClient.chain, type: 'legacy' })
   }
   async wait(hash: Hash) {
     const receipt = await this.publicClient.waitForTransactionReceipt({ hash, timeout: this.timeoutMs, retryCount: 12, retryDelay: 1_500 })

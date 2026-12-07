@@ -52,9 +52,9 @@ curl -s localhost:8787/api/pay-invoice -H 'authorization: Bearer demo-key' -H 'c
 
 ## Front end
 
-`frontend/` is a one-page Vite/React app. It accepts pasted invoice text or a PDF, shows the verdict and parsed payee/wallet/amount/registry ID, lists receipts, and has four one-tap invoice samples. It is mobile-friendly and needs no wallet connection. Public visitors can check invoices; paying is deliberately behind the server-side `PAY_API_KEY`, entered in the UI only by the operator, so strangers cannot drain the demo contract.
+`frontend/` is a one-page Vite/React app. It accepts pasted invoice text or a PDF, shows the verdict and parsed payee/wallet/amount/registry ID, lists receipts, and has four one-tap invoice samples. It is mobile-friendly and needs no wallet connection. Public visitors can check invoices. The Pay button calls the same-origin Vercel server route `api/pay-invoice.ts`; that route keeps `PAY_API_KEY` server-side, re-checks the invoice with the backend, and only forwards exact approved Acme invoices up to 0.01 tUSD8 with best-effort rate limiting.
 
-Vercel settings for this monorepo are in `vercel.json` (`npm ci`, `npm run build:frontend`, output `frontend/dist`). Set `VITE_API_BASE` to the hosted backend URL, for example `https://payee-guard-backend.onrender.com`, with no trailing slash. The backend's `CORS_ALLOWED_ORIGINS` must exactly match the deployed frontend origin. Local development:
+Vercel settings for this monorepo are in `vercel.json` (`npm ci`, `npm run build:frontend`, output `frontend/dist`). Set `VITE_API_BASE` to the hosted backend URL (`https://payee-guard-api.onrender.com`) with no trailing slash. Also set server-only `BACKEND_URL` to the same value and `PAY_API_KEY` to the operator key; neither is exposed in browser JavaScript. The backend's `CORS_ALLOWED_ORIGINS` must exactly match the deployed frontend origin. Local development:
 
 ```bash
 cp frontend/.env.example frontend/.env

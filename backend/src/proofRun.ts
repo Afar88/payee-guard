@@ -3,7 +3,9 @@
  * Required env: API_BASE, PAY_API_KEY. Optional: PROOF_OUT (markdown path).
  * Uses ten 0.01 tUSD8 clean invoices (0.10 total, below the 1 tUSD8 daily cap).
  */
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, isAbsolute, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const API_BASE = (process.env.API_BASE ?? 'http://localhost:8787').replace(/\/+$/, '')
 const PAY_API_KEY = process.env.PAY_API_KEY ?? ''
@@ -100,7 +102,12 @@ async function main() {
   }
   const output = md(rows)
   console.log(output)
-  if (process.env.PROOF_OUT) writeFileSync(process.env.PROOF_OUT, output + '\n')
+  if (process.env.PROOF_OUT) {
+    const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
+    const outPath = isAbsolute(process.env.PROOF_OUT) ? process.env.PROOF_OUT : resolve(repoRoot, process.env.PROOF_OUT)
+    mkdirSync(dirname(outPath), { recursive: true })
+    writeFileSync(outPath, output + '\n')
+  }
   const wrong = rows.filter((row) => row.outcome.startsWith('paid/') && row.scenario !== 'clean')
   const missedClean = rows.filter((row) => row.scenario === 'clean' && !row.outcome.startsWith('paid/'))
   if (wrong.length || missedClean.length) process.exitCode = 1

@@ -34,7 +34,7 @@ type Receipt = {
   createdAt: string
 }
 
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/+$/, '') || 'https://payee-guard-backend.onrender.com'
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/+$/, '') || 'https://payee-guard-api.onrender.com'
 const EXPLORER = 'https://explorer-test.qday.info/tx/'
 const ACME = '0x389C7188BE95d24371cD6189AA2fda39E0305CB3'
 const LOOKALIKE = '0x389C000000000000000000000000000000005CB3'
@@ -75,7 +75,6 @@ function App() {
   const [text, setText] = useState(invoiceText('clean'))
   const [fileName, setFileName] = useState('')
   const [pdfBase64, setPdfBase64] = useState('')
-  const [apiKey, setApiKey] = useState(localStorage.getItem('payeeGuardApiKey') ?? '')
   const [result, setResult] = useState<CheckResult | null>(null)
   const [receipts, setReceipts] = useState<Receipt[]>([])
   const [payment, setPayment] = useState<Receipt | null>(null)
@@ -107,8 +106,9 @@ function App() {
   async function pay() {
     setBusy('pay'); setError('')
     try {
-      localStorage.setItem('payeeGuardApiKey', apiKey)
-      const data = await api<Receipt>('/api/pay-invoice', payload, apiKey)
+      const response = await fetch('/api/pay-invoice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+      const data = await response.json().catch(() => ({})) as Receipt & { error?: string }
+      if (!response.ok) throw Object.assign(new Error(data.error ?? `API error ${response.status}`), { data, status: response.status })
       setPayment(data)
       await loadReceipts()
     } catch (cause) {
@@ -163,9 +163,8 @@ function App() {
       </dl>
       {result.invoice.extraAddresses.length > 0 && <p className="warning">Other wallet text found: {result.invoice.extraAddresses.join(', ')}</p>}
       {result.payable && <div className="pay-box">
-        <label className="field">Operator pay key<input type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="Required so strangers cannot drain the demo" /></label>
-        <button className="primary" type="button" disabled={busy !== null || !apiKey.trim()} onClick={pay}>{busy === 'pay' ? 'Paying…' : 'Pay invoice'}</button>
-        <small>Public checks are open. Payment requires the server-side PAY_API_KEY.</small>
+        <button className="primary" type="button" disabled={busy !== null} onClick={pay}>{busy === 'pay' ? 'Paying…' : 'Pay invoice'}</button>
+        <small>The PAY_API_KEY stays in the Vercel server route. Public demo payments are limited to exact approved Acme invoices of at most 0.01 tUSD8.</small>
       </div>}
     </section>}
 
