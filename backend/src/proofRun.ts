@@ -102,7 +102,8 @@ async function main() {
   console.log(output)
   if (process.env.PROOF_OUT) writeFileSync(process.env.PROOF_OUT, output + '\n')
   const wrong = rows.filter((row) => row.outcome.startsWith('paid/') && row.scenario !== 'clean')
-  if (wrong.length) process.exitCode = 1
+  const missedClean = rows.filter((row) => row.scenario === 'clean' && !row.outcome.startsWith('paid/'))
+  if (wrong.length || missedClean.length) process.exitCode = 1
 }
 
 await main()
