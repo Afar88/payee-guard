@@ -161,7 +161,7 @@ export class PaymentService {
     if (Number(caps.expiry) * 1000 <= Date.now()) return 'agent session is expired'
     const amountUnits = parseUnits(invoice.amount, 6)
     if (amountUnits > caps.invoiceCap) return `amount ${formatUnits(amountUnits, 6)} tUSD8 exceeds the per-invoice cap of ${formatUnits(caps.invoiceCap, 6)} tUSD8`
-    if (caps.spentToday + amountUnits > caps.dailyCap) return `amount ${formatUnits(amountUnits, 6)} tUSD8 exceeds the remaining daily cap of ${formatUnits(caps.dailyCap - caps.spentToday, 6)} tUSD8`
+    if (caps.spentToday + amountUnits > caps.dailyCap) return `amount ${formatUnits(amountUnits, 6)} tUSD8 exceeds the remaining daily cap of ${formatUnits(caps.dailyCap > caps.spentToday ? caps.dailyCap - caps.spentToday : 0n, 6)} tUSD8`
     return undefined
   }
 
