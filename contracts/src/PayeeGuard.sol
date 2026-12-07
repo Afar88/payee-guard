@@ -46,6 +46,12 @@ contract PayeeGuard {
     event PayeeRemoved(bytes32 indexed nameHash, address indexed wallet);
     event Paid(bytes32 indexed invoiceId, address indexed payee, uint256 amount, Verdict verdict);
     event PaymentBlocked(bytes32 indexed invoiceId, address indexed payee, uint256 amount, Verdict verdict, string reason);
+    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+
+    /// @dev A wallet is a lookalike ("near-miss") of an approved wallet when at least NEAR_MISS_MATCHES of its
+    ///      first EDGE_NIBBLES hex characters, or of its last EDGE_NIBBLES hex characters, match in position.
+    uint256 internal constant EDGE_NIBBLES = 6;
+    uint256 internal constant NEAR_MISS_MATCHES = 4;
 
     modifier onlyOwner() {
         require(msg.sender == owner, "not owner");
@@ -54,12 +60,14 @@ contract PayeeGuard {
 
     constructor(IERC20 token_, IIdentityRegistry registry_) {
         owner = msg.sender;
+        emit OwnershipTransferred(address(0), msg.sender);
         token = token_;
         registry = registry_;
     }
 
     function transferOwnership(address next) external onlyOwner {
         require(next != address(0), "zero owner");
+        emit OwnershipTransferred(owner, next);
         owner = next;
     }
 
@@ -123,7 +131,10 @@ contract PayeeGuard {
         return false;
     }
 
-    function payInvoice(bytes32 invoiceId, string calldata payeeName, address wallet, uint256 agentId, uint256 amount) external {
+    /// @notice Pays an invoice only on an exact Match. Caller, expiry, idempotency and cap checks revert.
+    ///         A non-Match verdict does NOT revert: it emits PaymentBlocked and returns false without paying
+    ///         or recording anything, so the block is visible on-chain. Returns true when paid.
+    function payInvoice(bytes32 invoiceId, string calldata payeeName, address wallet, uint256 agentId, uint256 amount) external returns (bool paid) {
         require(sessionActive && msg.sender == agent, "agent inactive");
         require(block.timestamp <= expiry, "agent expired");
         require(!paidInvoices[invoiceId], "invoice paid");
@@ -132,13 +143,15 @@ contract PayeeGuard {
         require(spentByDay[day] + amount <= dailyCap, "daily cap");
         Verdict result = verdict(payeeName, wallet, agentId);
         if (result != Verdict.Match) {
+            // No state change: paidInvoices and spentByDay stay untouched and no tokens move.
             emit PaymentBlocked(invoiceId, wallet, amount, result, "payee not exact match");
-            revert("payee not exact match");
+            return false;
         }
         paidInvoices[invoiceId] = true;
         spentByDay[day] += amount;
         require(token.transfer(wallet, amount), "token transfer failed");
         emit Paid(invoiceId, wallet, amount, result);
+        return true;
     }
 
     function recoverToken(address to, uint256 amount) external onlyOwner {
@@ -180,15 +193,18 @@ contract PayeeGuard {
         return string(output);
     }
 
+    /// @dev Compares the first 6 and last 6 hex characters of two wallets (an identical wallet also counts). Flags a near-miss when
+    ///      4 or more of the first 6, or 4 or more of the last 6, match in position (covers exact first/last-4
+    ///      vanity copies and one- or two-character typos).
     function _copiesEdge(address a, address b) internal pure returns (bool) {
         uint160 x = uint160(a);
         uint160 y = uint160(b);
-        bool first = true;
-        bool last = true;
-        for (uint256 i = 0; i < 4; i++) {
-            if (((x >> (156 - i * 4)) & 0xf) != ((y >> (156 - i * 4)) & 0xf)) first = false;
-            if (((x >> (i * 4)) & 0xf) != ((y >> (i * 4)) & 0xf)) last = false;
+        uint256 firstMatches;
+        uint256 lastMatches;
+        for (uint256 i = 0; i < EDGE_NIBBLES; i++) {
+            if (((x >> (156 - i * 4)) & 0xf) == ((y >> (156 - i * 4)) & 0xf)) firstMatches++;
+            if (((x >> (i * 4)) & 0xf) == ((y >> (i * 4)) & 0xf)) lastMatches++;
         }
-        return first || last;
+        return firstMatches >= NEAR_MISS_MATCHES || lastMatches >= NEAR_MISS_MATCHES;
     }
 }

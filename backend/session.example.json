@@ -1,0 +1,9 @@
+{
+  "agent": "0x000000000000000000000000000000000000a6e7",
+  "invoiceCap": "2",
+  "dailyCap": "5",
+  "expiry": "2026-12-31T23:59:59Z",
+  "payees": [
+    { "name": "Acme Ltd", "wallet": "0x1234567890AbcdEF1234567890aBcdef12345678", "agentId": 7 }
+  ]
+}

@@ -1,1 +1,26 @@
-{"name":"payee-guard-backend","private":true,"type":"module","scripts":{"build":"tsc -p tsconfig.json","test":"vitest run && tsc -p tsconfig.test.json","start":"node dist/server.js","dev":"tsx src/server.ts"},"dependencies":{"express":"^4.21.2","pdf-parse":"^1.1.1","viem":"^2.23.0"},"devDependencies":{"@types/express":"^4.17.23","@types/node":"^22.15.0","@types/pdf-parse":"^1.1.4","tsx":"^4.20.3","typescript":"^5.8.3","vitest":"^3.2.4"}}
+{
+  "name": "payee-guard-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run && tsc -p tsconfig.test.json",
+    "start": "node dist/server.js",
+    "dev": "tsx src/server.ts",
+    "configure-session": "tsx src/configureSession.ts",
+    "demo": "tsx src/demo.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pdf-parse": "^1.1.1",
+    "viem": "^2.23.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.23",
+    "@types/node": "^22.15.0",
+    "@types/pdf-parse": "^1.1.4",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
+  }
+}

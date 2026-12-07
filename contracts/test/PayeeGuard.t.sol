@@ -66,7 +66,21 @@ contract PayeeGuardTest is Test {
         vm.expectRevert(bytes("daily cap"));
         vm.prank(agent);
         guard.payInvoice(keccak256("INV-002"), "Acme Ltd", payee, 7, 100e6);
-        // daily cap is 1000 in setup only to isolate invoice cap? adjust below in separate setup not needed
+    }
+
+    function testDailyCapResetsNextDay() public {
+        vm.prank(agent);
+        guard.payInvoice(invoice, "Acme Ltd", payee, 7, 100e6);
+        vm.warp(block.timestamp + 1 days);
+        vm.prank(agent);
+        guard.payInvoice(keccak256("INV-002"), "Acme Ltd", payee, 7, 50e6);
+        assertEq(token.balanceOf(payee), 150e6);
+    }
+
+    function testNonAgentCannotPay() public {
+        vm.expectRevert(bytes("agent inactive"));
+        vm.prank(address(0xBAD));
+        guard.payInvoice(invoice, "Acme Ltd", payee, 7, 1e6);
     }
 
     function testExpiryBlocks() public {
@@ -85,22 +99,105 @@ contract PayeeGuardTest is Test {
 
     function testNameMatchWrongAddressIsCloseAndBlocked() public {
         assertEq(uint256(guard.verdict("Acme Ltd", attacker, 7)), uint256(PayeeGuard.Verdict.CloseMatch));
-        vm.expectRevert(bytes("payee not exact match"));
+        vm.expectEmit(true, true, false, true, address(guard));
+        emit PayeeGuard.PaymentBlocked(invoice, attacker, 1e6, PayeeGuard.Verdict.CloseMatch, "payee not exact match");
         vm.prank(agent);
-        guard.payInvoice(invoice, "Acme Ltd", attacker, 7, 1e6);
+        bool paid = guard.payInvoice(invoice, "Acme Ltd", attacker, 7, 1e6);
+        assertFalse(paid);
+        _assertNothingRecorded(attacker);
     }
 
-    function testLookalikeAddressIsCloseAndBlocked() public {
+    /// M4: a blocked verdict returns (no revert) so PaymentBlocked stays on-chain, and records nothing:
+    /// the same invoice can still be paid to the right payee afterwards, and the daily cap is untouched.
+    function testBlockedAttemptLeavesNoStateAndRealInvoiceStillPays() public {
+        vm.recordLogs();
+        vm.prank(agent);
+        assertFalse(guard.payInvoice(invoice, "Acme Ltd", attacker, 7, 100e6));
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        assertEq(logs.length, 1);
+        assertEq(logs[0].topics[0], PayeeGuard.PaymentBlocked.selector);
+        _assertNothingRecorded(attacker);
+        vm.prank(agent);
+        assertTrue(guard.payInvoice(invoice, "Acme Ltd", payee, 7, 100e6));
+        assertEq(token.balanceOf(payee), 100e6);
+    }
+
+    function testExactMatchEmitsPaid() public {
+        vm.expectEmit(true, true, false, true, address(guard));
+        emit PayeeGuard.Paid(invoice, payee, 1e6, PayeeGuard.Verdict.Match);
+        vm.prank(agent);
+        assertTrue(guard.payInvoice(invoice, "Acme Ltd", payee, 7, 1e6));
+    }
+
+    function testCapChecksStillRevertBeforeVerdict() public {
+        vm.expectRevert(bytes("invoice cap"));
+        vm.prank(agent);
+        guard.payInvoice(invoice, "Acme Ltd", attacker, 7, 101e6);
+    }
+
+    function _assertNothingRecorded(address wallet) internal view {
+        assertFalse(guard.paidInvoices(invoice));
+        assertEq(guard.spentByDay(block.timestamp / 1 days), 0);
+        assertEq(token.balanceOf(wallet), 0);
+        assertEq(token.balanceOf(address(guard)), 150e6);
+    }
+
+    function testLookalikeAddressIsCloseAndBlocked() public view {
         address lookalike = 0x1234567890abcdEF1234567890ABcdef12399999;
         assertEq(uint256(guard.verdict("Unknown", lookalike, 999)), uint256(PayeeGuard.Verdict.CloseMatch));
+    }
+
+    // L5: first 6 / last 6 hex characters, near-misses flagged. Approved payee is 0x123456...345678.
+    function testLookalikeLastSixCopied() public view {
+        address copy = 0xaBCdEf0000000000000000000000000000345678;
+        assertEq(uint256(guard.verdict("Unknown", copy, 999)), uint256(PayeeGuard.Verdict.CloseMatch));
+    }
+
+    function testLookalikeNearMissPrefixTypo() public view {
+        // first 6 = 12345 + "9": 5 of 6 match
+        address typo = 0x1234590000000000000000000000000000000000;
+        assertEq(uint256(guard.verdict("Unknown", typo, 999)), uint256(PayeeGuard.Verdict.CloseMatch));
+    }
+
+    function testLookalikeNearMissSuffixTwoTypos() public view {
+        // last 6 = "3x5x78" -> 4 of 6 match
+        address typo = 0xfEdcBA00000000000000000000000000003A5b78;
+        assertEq(uint256(guard.verdict("Unknown", typo, 999)), uint256(PayeeGuard.Verdict.CloseMatch));
+    }
+
+    function testThreeOfSixIsNotFlagged() public view {
+        // first 6 = "123FFF" (3 match), last 6 = "000000" (0 match)
+        address unrelated = 0x123fFf0000000000000000000000000000000000;
+        assertEq(uint256(guard.verdict("Unknown", unrelated, 999)), uint256(PayeeGuard.Verdict.NoMatch));
+    }
+
+    // L6
+    function testTransferOwnershipEmitsEvent() public {
+        address next = address(0xB0B);
+        vm.expectEmit(true, true, false, false, address(guard));
+        emit PayeeGuard.OwnershipTransferred(owner, next);
+        guard.transferOwnership(next);
+        assertEq(guard.owner(), next);
+        vm.expectRevert(bytes("not owner"));
+        guard.revokeAgent();
+    }
+
+    function testTransferOwnershipRejectsZeroAndNonOwner() public {
+        vm.expectRevert(bytes("zero owner"));
+        guard.transferOwnership(address(0));
+        vm.expectRevert(bytes("not owner"));
+        vm.prank(address(0xBAD));
+        guard.transferOwnership(address(0xBAD));
     }
 
     function testNoMatchBlocked() public {
         address nobody = 0x9999999999999999999999999999999999999999;
         assertEq(uint256(guard.verdict("Unknown", nobody, 999)), uint256(PayeeGuard.Verdict.NoMatch));
-        vm.expectRevert(bytes("payee not exact match"));
+        vm.expectEmit(true, true, false, true, address(guard));
+        emit PayeeGuard.PaymentBlocked(invoice, nobody, 1e6, PayeeGuard.Verdict.NoMatch, "payee not exact match");
         vm.prank(agent);
-        guard.payInvoice(invoice, "Unknown", nobody, 999, 1e6);
+        assertFalse(guard.payInvoice(invoice, "Unknown", nobody, 999, 1e6));
+        _assertNothingRecorded(nobody);
     }
 
     function testRegistryMismatchCannotPay() public {
