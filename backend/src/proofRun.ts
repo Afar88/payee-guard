@@ -46,6 +46,12 @@ async function one(scenario: string, invoiceId: string, text: string): Promise<R
   return { scenario, invoiceId, verdict, outcome, reason, txHash }
 }
 
+function conciseReason(reason: string) {
+  if (/invoice cap/i.test(reason)) return 'contract reverted: invoice cap'
+  if (/already paid on-chain/i.test(reason)) return 'invoice already paid on-chain'
+  return reason.replace(/\s+/g, ' ').trim().slice(0, 220)
+}
+
 function md(rows: Row[]) {
   const paid = rows.filter((row) => row.outcome.startsWith('paid/'))
   const wrong = paid.filter((row) => row.scenario !== 'clean')
@@ -66,7 +72,7 @@ function md(rows: Row[]) {
     ...[...byReason.entries()].map(([reason, count]) => `| ${reason} | ${count} |`),
     '',
     '| Scenario | Invoice | Verdict | Outcome | Tx |', '|---|---|---|---|---|',
-    ...rows.map((row) => `| ${row.scenario} | ${row.invoiceId} | ${row.verdict} | ${row.outcome}${row.reason ? ` — ${row.reason.replaceAll('|', '\\|')}` : ''} | ${row.txHash ? `[tx](${EXPLORER}${row.txHash})` : '—'} |`),
+    ...rows.map((row) => `| ${row.scenario} | ${row.invoiceId} | ${row.verdict} | ${row.outcome}${row.reason ? ` — ${conciseReason(row.reason).replaceAll('|', '\\|')}` : ''} | ${row.txHash ? `[tx](${EXPLORER}${row.txHash})` : '—'} |`),
   ]
   return lines.join('\n')
 }

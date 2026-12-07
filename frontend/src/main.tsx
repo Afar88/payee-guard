@@ -34,7 +34,7 @@ type Receipt = {
   createdAt: string
 }
 
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/+$/, '') || 'https://payee-guard-api.onrender.com'
+const API_BASE = import.meta.env.DEV ? ((import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/+$/, '') || 'https://payee-guard-api.onrender.com') : ''
 const EXPLORER = 'https://explorer-test.qday.info/tx/'
 const ACME = '0x389C7188BE95d24371cD6189AA2fda39E0305CB3'
 const LOOKALIKE = '0x389c000000000000000000000000000000005cb3'
