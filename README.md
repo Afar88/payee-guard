@@ -6,6 +6,17 @@ AI invoice payment guard for the Aevum testnet: an AI agent reads invoices, but 
 
 **Live demo:** _link coming soon_.
 
+**Deployed on Aevum testnet (chain 44005), 2026-12-07:**
+
+| What | Address / tx |
+|---|---|
+| PayeeGuard contract | [`0x3b1922D1AaeEB0fCB29d77f248C3D28b252aa166`](https://explorer-test.qday.info/address/0x3b1922D1AaeEB0fCB29d77f248C3D28b252aa166) |
+| Deploy tx | [`0x08ab5099…fa4f`](https://explorer-test.qday.info/tx/0x08ab509930b69a67876ab4200c230fa8642c69e38679ff431f5494167c95fa4f) |
+| Agent session tx | [`0x215ccdf5…cfb7`](https://explorer-test.qday.info/tx/0x215ccdf56cb9b5d23a49d1c0c5635be94dd7e803fa86645875e2bdf0a80ecfb7) |
+| Session agent | `0x6199D5b0406881598A3814Fe13Dd76969b56646d` (caps: 0.5 tUSD8 per invoice, 1 tUSD8 per day, expires 2026-12-31 23:59 UTC) |
+| Approved test payee | "Acme Supplies Ltd" `0x389C7188BE95d24371cD6189AA2fda39E0305CB3`, ERC-8004 agent ID 1857 on registry `0xF45E7f39Caba1d2055f613970575a7e7069636Be` |
+| Token | tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483` (contract funded with 1 tUSD8) |
+
 **Local quick test** (Node 22.12+; Foundry for the contract):
 
 ```bash
