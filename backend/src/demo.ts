@@ -15,6 +15,7 @@ class DemoChain implements ChainAdapter {
   private paid = new Set<string>()
   private last?: Hash
   private count = 0
+  async caps() { return { invoiceCap: 1_000_000_000n, dailyCap: 2_000_000_000n, expiry: BigInt(Math.floor(Date.now() / 1000) + 3600), sessionActive: true, spentToday: 0n } }
   async verdict(invoice: ParsedInvoice) {
     const name = invoice.payeeName.toLowerCase().replace(/\s+/g, ' ').trim()
     const wallet = invoice.payeeAddress.toLowerCase()

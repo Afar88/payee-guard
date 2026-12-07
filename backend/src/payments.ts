@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, http, keccak256, parseUnits, stringToHex, type Address, type Hash, type PublicClient, type WalletClient } from 'viem'
+import { createPublicClient, createWalletClient, formatUnits, http, keccak256, parseUnits, stringToHex, type Address, type Hash, type PublicClient, type WalletClient } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { payeeGuardAbi } from './payeeGuardAbi.js'
 import type { ParsedInvoice } from './invoice.js'
@@ -40,8 +40,11 @@ export class PaymentFailedError extends Error {
   constructor(message: string, readonly receipt: Receipt) { super(message); this.name = 'PaymentFailedError' }
 }
 
+export type SessionCaps = { invoiceCap: bigint; dailyCap: bigint; expiry: bigint; sessionActive: boolean; spentToday: bigint }
+
 export interface ChainAdapter {
   verdict(invoice: ParsedInvoice): Promise<number>
+  caps(): Promise<SessionCaps>
   pay(invoice: ParsedInvoice, invoiceHash: Hash, amountUnits: bigint): Promise<Hash>
   /** resolves when mined successfully; rejects on revert or timeout */
   wait(hash: Hash): Promise<void>
@@ -56,6 +59,17 @@ export class ViemChainAdapter implements ChainAdapter {
   async pay(invoice: ParsedInvoice, invoiceHash: Hash, amountUnits: bigint) {
     // Aevum tooling uses legacy (type 0) transactions, like the starter kit.
     return this.walletClient.writeContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'payInvoice', args: [invoiceHash, invoice.payeeName, invoice.payeeAddress, invoice.agentId, amountUnits], account: this.walletClient.account!, chain: this.walletClient.chain, type: 'legacy' })
+  }
+  async caps(): Promise<SessionCaps> {
+    const day = BigInt(Math.floor(Date.now() / 86_400_000))
+    const [invoiceCap, dailyCap, expiry, sessionActive, spentToday] = await Promise.all([
+      this.publicClient.readContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'invoiceCap' }),
+      this.publicClient.readContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'dailyCap' }),
+      this.publicClient.readContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'expiry' }),
+      this.publicClient.readContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'sessionActive' }),
+      this.publicClient.readContract({ address: this.contract, abi: payeeGuardAbi, functionName: 'spentByDay', args: [day] }),
+    ])
+    return { invoiceCap, dailyCap, expiry, sessionActive, spentToday }
   }
   async wait(hash: Hash) {
     const receipt = await this.publicClient.waitForTransactionReceipt({ hash, timeout: this.timeoutMs, retryCount: 12, retryDelay: 1_500 })
@@ -117,7 +131,8 @@ export class PaymentService {
     }
     const verdictCode = await this.chain.verdict(invoice)
     const verdict = verdictCode === 2 ? 'Match' : verdictCode === 1 ? 'CloseMatch' : 'NoMatch'
-    return { invoice, verdict, verdictCode, payable: verdictCode === 2, warnings: invoice.warnings }
+    const capReason = verdictCode === 2 ? await this.capViolation(invoice) : undefined
+    return { invoice, verdict, verdictCode, payable: verdictCode === 2 && !capReason, reason: capReason, warnings: invoice.warnings }
   }
 
   async pay(invoice: ParsedInvoice): Promise<Receipt> {
@@ -140,6 +155,16 @@ export class PaymentService {
     try { return await job } finally { this.pending.delete(id) }
   }
 
+  private async capViolation(invoice: ParsedInvoice): Promise<string | undefined> {
+    const caps = await this.chain.caps()
+    if (!caps.sessionActive) return 'agent session is inactive'
+    if (Number(caps.expiry) * 1000 <= Date.now()) return 'agent session is expired'
+    const amountUnits = parseUnits(invoice.amount, 6)
+    if (amountUnits > caps.invoiceCap) return `amount ${formatUnits(amountUnits, 6)} tUSD8 exceeds the per-invoice cap of ${formatUnits(caps.invoiceCap, 6)} tUSD8`
+    if (caps.spentToday + amountUnits > caps.dailyCap) return `amount ${formatUnits(amountUnits, 6)} tUSD8 exceeds the remaining daily cap of ${formatUnits(caps.dailyCap - caps.spentToday, 6)} tUSD8`
+    return undefined
+  }
+
   private async payFresh(invoice: ParsedInvoice, previous: Receipt | undefined): Promise<Receipt> {
     const hash = invoiceHash(invoice.invoiceId)
     // Safe retry: a previous attempt may have timed out but still been mined. Check the chain first.
@@ -154,6 +179,8 @@ export class PaymentService {
     }
     const verdictCode = await this.chain.verdict(invoice)
     if (verdictCode !== 2) throw new PaymentRefusedError(`Payment blocked: ${verdictCode === 1 ? 'close match' : 'no match'}`)
+    const capReason = await this.capViolation(invoice)
+    if (capReason) throw new PaymentRefusedError(`Payment blocked: ${capReason}`)
     const amountUnits = parseUnits(invoice.amount, 6)
     const txHash = await this.chain.pay(invoice, hash, amountUnits)
     const now = new Date().toISOString()

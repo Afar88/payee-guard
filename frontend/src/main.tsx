@@ -67,8 +67,8 @@ async function api<T>(path: string, body?: unknown, key?: string): Promise<T> {
   return data as T
 }
 
-function verdictClass(verdict?: string) {
-  return verdict === 'Match' ? 'verdict match' : 'verdict blocked'
+function verdictClass(result: CheckResult) {
+  return result.verdict === 'Match' && result.payable ? 'verdict match' : 'verdict blocked'
 }
 
 function App() {
@@ -150,7 +150,7 @@ function App() {
     {error && <section className="error">{error}</section>}
 
     {result && <section className="panel result">
-      <div className={verdictClass(result.verdict)}>{result.verdict === 'Match' ? 'Match — safe to pay' : `${result.verdict} — payment blocked`}</div>
+      <div className={verdictClass(result)}>{result.verdict === 'Match' && result.payable ? 'Match — safe to pay' : `${result.verdict} — payment blocked`}</div>
       {result.reason && <p className="reason">{result.reason}</p>}
       {result.invoice.injectionDetected && <p className="warning">Instruction-like invoice text was detected, ignored, and flagged.</p>}
       {result.warnings.map((warning) => <p className="warning" key={warning}>{warning}</p>)}

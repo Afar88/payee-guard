@@ -26,6 +26,7 @@ export class MockChain implements ChainAdapter {
   nextWait: 'success' | 'revert' | 'timeout' | 'blocked' | 'timeout-but-mined' = 'success'
   private lastHash?: Hash
   async verdict() { return this.verdictCode }
+  async caps() { return { invoiceCap: 1_000_000_000n, dailyCap: 2_000_000_000n, expiry: BigInt(Math.floor(Date.now() / 1000) + 3600), sessionActive: true, spentToday: 0n } }
   async pay(_invoice: unknown, invoiceHash: Hash): Promise<Hash> {
     this.payCount += 1
     this.lastHash = invoiceHash

@@ -2,6 +2,11 @@ export const payeeGuardAbi = [
   { type: 'function', name: 'verdict', stateMutability: 'view', inputs: [{ name: 'payeeName', type: 'string' }, { name: 'wallet', type: 'address' }, { name: 'agentId', type: 'uint256' }], outputs: [{ type: 'uint8' }] },
   { type: 'function', name: 'payInvoice', stateMutability: 'nonpayable', inputs: [{ name: 'invoiceId', type: 'bytes32' }, { name: 'payeeName', type: 'string' }, { name: 'wallet', type: 'address' }, { name: 'agentId', type: 'uint256' }, { name: 'amount', type: 'uint256' }], outputs: [{ name: 'paid', type: 'bool' }] },
   { type: 'function', name: 'paidInvoices', stateMutability: 'view', inputs: [{ type: 'bytes32' }], outputs: [{ type: 'bool' }] },
+  { type: 'function', name: 'invoiceCap', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'dailyCap', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'expiry', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint64' }] },
+  { type: 'function', name: 'sessionActive', stateMutability: 'view', inputs: [], outputs: [{ type: 'bool' }] },
+  { type: 'function', name: 'spentByDay', stateMutability: 'view', inputs: [{ type: 'uint256' }], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'owner', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
   {
     type: 'function', name: 'configureSession', stateMutability: 'nonpayable', outputs: [],

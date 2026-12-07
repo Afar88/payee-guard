@@ -139,3 +139,31 @@ describe('refusals', () => {
     expect(chain.payCount).toBe(0)
   })
 })
+
+describe('session caps', () => {
+  it('check reports an over-cap Match as blocked and not payable', async () => {
+    const chain = new MockChain()
+    chain.caps = async () => ({ invoiceCap: 1_000_000n, dailyCap: 2_000_000n, expiry: BigInt(Math.floor(Date.now() / 1000) + 3600), sessionActive: true, spentToday: 0n })
+    const service = new PaymentService(chain)
+    const result = await service.check(parseInvoiceText(invoiceText({ id: 'INV-CAP-1', amount: '2' })))
+    expect(result.verdict).toBe('Match')
+    expect(result.payable).toBe(false)
+    expect(result.reason).toMatch(/per-invoice cap/)
+  })
+
+  it('pay refuses an over-cap invoice before sending a transaction', async () => {
+    const chain = new MockChain()
+    chain.caps = async () => ({ invoiceCap: 1_000_000n, dailyCap: 2_000_000n, expiry: BigInt(Math.floor(Date.now() / 1000) + 3600), sessionActive: true, spentToday: 0n })
+    const service = new PaymentService(chain)
+    await expect(service.pay(parseInvoiceText(invoiceText({ id: 'INV-CAP-2', amount: '2' })))).rejects.toThrow(/per-invoice cap/)
+    expect(chain.payCount).toBe(0)
+  })
+
+  it('pay refuses when the remaining daily cap is too small', async () => {
+    const chain = new MockChain()
+    chain.caps = async () => ({ invoiceCap: 10_000_000n, dailyCap: 2_000_000n, expiry: BigInt(Math.floor(Date.now() / 1000) + 3600), sessionActive: true, spentToday: 1_500_000n })
+    const service = new PaymentService(chain)
+    await expect(service.pay(parseInvoiceText(invoiceText({ id: 'INV-CAP-3', amount: '1' })))).rejects.toThrow(/remaining daily cap/)
+    expect(chain.payCount).toBe(0)
+  })
+})
