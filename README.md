@@ -4,7 +4,7 @@ AI invoice payment guard for the Aevum testnet: an AI agent reads invoices, but 
 
 ## How to test in 2 minutes
 
-**Live demo:** _link coming soon_.
+**Live demo:** https://payee-guard-aevum.vercel.app — open it, tap **Lookalike wallet** then **Check invoice** to see a red `CloseMatch`, then tap **Clean Acme**, check it, and use **Pay invoice** for a 0.01 tUSD8 test payment. The backend API is https://payee-guard-api.onrender.com.
 
 **Deployed on Aevum testnet (chain 44005), 2026-12-07:**
 
@@ -52,9 +52,9 @@ curl -s localhost:8787/api/pay-invoice -H 'authorization: Bearer demo-key' -H 'c
 
 ## Front end
 
-`frontend/` is a one-page Vite/React app. It accepts pasted invoice text or a PDF, shows the verdict and parsed payee/wallet/amount/registry ID, lists receipts, and has four one-tap invoice samples. It is mobile-friendly and needs no wallet connection. Public visitors can check invoices. The Pay button calls the same-origin Vercel server route `api/pay-invoice.ts`; that route keeps `PAY_API_KEY` server-side, re-checks the invoice with the backend, and only forwards exact approved Acme invoices up to 0.01 tUSD8 with best-effort rate limiting.
+`frontend/` is a one-page Vite/React app. It accepts pasted invoice text or a PDF, shows the verdict and parsed payee/wallet/amount/registry ID, lists receipts, and has four one-tap invoice samples. It is mobile-friendly and needs no wallet connection. Public visitors can check invoices. The Pay button calls the same-origin Vercel server route `frontend/api/pay-invoice.ts`; that route keeps `PAY_API_KEY` server-side, re-checks the invoice with the backend, and only forwards exact approved Acme invoices up to 0.01 tUSD8 with best-effort rate limiting.
 
-Vercel settings for this monorepo are in `vercel.json` (`npm ci`, `npm run build:frontend`, output `frontend/dist`). Set `VITE_API_BASE` to the hosted backend URL (`https://payee-guard-api.onrender.com`) with no trailing slash. Also set server-only `BACKEND_URL` to the same value and `PAY_API_KEY` to the operator key; neither is exposed in browser JavaScript. The backend's `CORS_ALLOWED_ORIGINS` must exactly match the deployed frontend origin. Local development:
+Deploy the `frontend/` directory as the Vercel project; its `vercel.json` builds the Vite app and serverless payment proxy. Set `VITE_API_BASE` to the hosted backend URL (`https://payee-guard-api.onrender.com`) with no trailing slash. The live deployment is https://payee-guard-aevum.vercel.app. Also set server-only `BACKEND_URL` to the same value and `PAY_API_KEY` to the operator key; neither is exposed in browser JavaScript. The backend's `CORS_ALLOWED_ORIGINS` must exactly match the deployed frontend origin. Local development:
 
 ```bash
 cp frontend/.env.example frontend/.env
@@ -72,7 +72,22 @@ PROOF_OUT=docs/proof-run.md \
 npm run proof:run -w backend
 ```
 
-Results: _run pending against the hosted backend._
+Results from the live Aevum testnet run (full invoice-level table and transaction hashes: [docs/proof-run.md](docs/proof-run.md)):
+
+| Metric | Result |
+|---|---:|
+| Total invoices | 50 |
+| Paid clean invoices | 10 |
+| Blocked/refused/failed invoices | 40 |
+| Wrong payments | 0 |
+
+| Blocked by reason | Count |
+|---|---:|
+| fake payee | 10 |
+| lookalike wallet | 10 |
+| prompt injection | 10 |
+| over the cap | 5 |
+| duplicate/conflict | 5 |
 
 
 ## How it works
