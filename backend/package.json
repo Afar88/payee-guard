@@ -8,7 +8,8 @@
     "start": "node dist/server.js",
     "dev": "tsx src/server.ts",
     "configure-session": "tsx src/configureSession.ts",
-    "demo": "tsx src/demo.ts"
+    "demo": "tsx src/demo.ts",
+    "proof:run": "tsx src/proofRun.ts"
   },
   "dependencies": {
     "express": "^4.21.2",

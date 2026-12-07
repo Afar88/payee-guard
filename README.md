@@ -21,9 +21,9 @@ AI invoice payment guard for the Aevum testnet: an AI agent reads invoices, but 
 
 ```bash
 git clone https://github.com/Afar88/payee-guard.git && cd payee-guard
-npm ci                      # installs the backend workspace
+npm ci                      # installs backend + frontend workspaces
 npm test                    # 70+ backend tests (parser, payments, API auth/CORS, session config)
-npm run build
+npm run build               # backend TypeScript + frontend production build
 cd contracts && forge test && cd ..   # 21 contract tests (git submodule: run `git submodule update --init` if lib/forge-std is empty)
 ```
 
@@ -49,6 +49,31 @@ curl -s localhost:8787/api/pay-invoice -H 'authorization: Bearer demo-key' -H 'c
 curl -s localhost:8787/api/pay-invoice -H 'authorization: Bearer demo-key' -H 'content-type: application/json' \
   -d "{\"text\":\"Invoice No. 123\nPayee: Acme Ltd\nPayee address: $G\nAmount due: 2 tUSD8\nRegistry ID: 7\"}"
 ```
+
+## Front end
+
+`frontend/` is a one-page Vite/React app. It accepts pasted invoice text or a PDF, shows the verdict and parsed payee/wallet/amount/registry ID, lists receipts, and has four one-tap invoice samples. It is mobile-friendly and needs no wallet connection. Public visitors can check invoices; paying is deliberately behind the server-side `PAY_API_KEY`, entered in the UI only by the operator, so strangers cannot drain the demo contract.
+
+Vercel settings for this monorepo are in `vercel.json` (`npm ci`, `npm run build:frontend`, output `frontend/dist`). Set `VITE_API_BASE` to the hosted backend URL, for example `https://payee-guard-backend.onrender.com`, with no trailing slash. The backend's `CORS_ALLOWED_ORIGINS` must exactly match the deployed frontend origin. Local development:
+
+```bash
+cp frontend/.env.example frontend/.env
+npm run dev:frontend
+```
+
+## Live proof run
+
+`backend/src/proofRun.ts` sends 50 generated invoices through the hosted API: 10 clean Acme invoices at 0.01 tUSD8 each (0.10 total, below the 1 tUSD8 daily cap), plus fake payees, lookalike wallets, prompt-injection invoices, over-cap invoices and duplicate invoice IDs. It writes a Markdown table with totals, blocked reasons, wrong-payment count and transaction hashes:
+
+```bash
+API_BASE=https://<hosted-backend> \
+PAY_API_KEY=<operator-key> \
+PROOF_OUT=docs/proof-run.md \
+npm run proof:run -w backend
+```
+
+Results: _run pending against the hosted backend._
+
 
 ## How it works
 
