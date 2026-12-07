@@ -1,0 +1,1 @@
+{"name":"payee-guard","private":true,"workspaces":["backend"],"scripts":{"test":"npm test -w backend","build":"npm run build -w backend","contract:test":"forge test --root contracts"}}
