@@ -50,6 +50,7 @@ textarea { resize: vertical; line-height: 1.45; min-height: 250px; }
 .step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 10px; border-radius: 15px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); }
 .step > b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.12); color: #cbd8cc; font-size: .82rem; }
 .step.done > b { background: rgba(96, 220, 150, .22); color: #8ef0b5; }
+.step.blocked { border-color: rgba(248,113,113,.38); background: rgba(248,113,113,.08); }
 .step.blocked > b { background: rgba(248, 113, 113, .22); color: #ffaaa7; }
 .step.skipped { opacity: .68; }
 .step strong { display: block; font-size: .9rem; }
@@ -57,7 +58,7 @@ textarea { resize: vertical; line-height: 1.45; min-height: 250px; }
 .muted { color: #9db5a4; }
 
 @media (min-width: 821px) { .verdict-panel { position: sticky; top: 16px; } }
-.verdict { border-radius: 18px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid; }
+.verdict { border-radius: 18px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid; flex-wrap: wrap; }
 .verdict span { font-size: clamp(1.5rem, 5vw, 2.1rem); font-weight: 950; letter-spacing: -.035em; white-space: nowrap; }
 .verdict strong { font-size: .95rem; text-transform: uppercase; letter-spacing: .07em; }
 .verdict.good { background: rgba(74,222,128,.17); color: #8ef0b5; border-color: rgba(74,222,128,.45); }
@@ -69,7 +70,7 @@ textarea { resize: vertical; line-height: 1.45; min-height: 250px; }
 
 .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 14px 0; }
 .compare > div { display: grid; gap: 5px; }
-.compare span { color: #91a897; font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 900; }
+.compare > div > span { color: #91a897; font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 900; }
 .compare code { display: block; padding: 10px; border-radius: 12px; background: #071711; white-space: normal; overflow-wrap: anywhere; word-break: break-all; line-height: 1.6; font-size: .82rem; }
 .compare code span.same { color: #9df0bb; }
 .compare code span.diff { color: #07110d; background: #ff9d97; border-radius: 3px; font-weight: 900; }
@@ -97,6 +98,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .receipts-panel { margin-top: 16px; }
 .receipts-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 .receipts-head span { color: #9db5a4; font-size: .9rem; }
+.proof-label { margin: 18px 0 8px; color: #9df0bb; font-size: .82rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; }
 .receipt-row { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(255,255,255,.1); padding: 11px 0; }
 .receipt-row > div { display: grid; gap: 3px; min-width: 0; }
 .receipt-row > div:last-child { text-align: right; }
@@ -120,6 +122,7 @@ footer a { font-weight: 800; }
 
 @media (max-width: 430px) {
   .verdict span { font-size: 1.55rem; }
+  .verdict { align-items: flex-start; flex-direction: column; }
   .verdict strong { font-size: .78rem; }
   .compare code { font-size: .66rem; padding: 8px; }
   .samples { grid-template-columns: 1fr; }

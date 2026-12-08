@@ -122,10 +122,27 @@ async function readCaps(): Promise<Caps> {
   }
 }
 
-function verdictTone(result: CheckResult) {
-  if (result.verdict === 'Match') return 'good'
-  if (result.verdict === 'CloseMatch') return 'warn'
-  return 'bad'
+function capReason(result: CheckResult) {
+  const reason = (result.reason ?? '').replace(/^Payment blocked:\s*/i, '')
+  const invoiceCap = reason.match(/amount (.+?) tUSD8 exceeds the per-invoice cap of (.+?) tUSD8/i)
+  if (invoiceCap) return `Amount ${invoiceCap[1]} tUSD8 is over the ${invoiceCap[2]} tUSD8 per-invoice cap`
+  const dailyCap = reason.match(/amount (.+?) tUSD8 exceeds the remaining daily cap of (.+?) tUSD8/i)
+  if (dailyCap) return `Amount ${dailyCap[1]} tUSD8 is over the remaining daily cap of ${dailyCap[2]} tUSD8`
+  return reason || 'A session limit blocks this payment'
+}
+
+function shortCapLabel(result: CheckResult) {
+  const reason = result.reason ?? ''
+  if (/daily cap/i.test(reason)) return 'over daily cap'
+  if (/expired/i.test(reason)) return 'session expired'
+  if (/inactive/i.test(reason)) return 'session inactive'
+  return 'over the cap'
+}
+
+function banner(result: CheckResult) {
+  if (result.payable) return { title: 'Match', action: 'Safe to pay', tone: 'good' }
+  if (result.verdict === 'Match') return { title: 'Payee matches', action: `Blocked: ${shortCapLabel(result)}`, tone: 'warn' }
+  return { title: result.verdict, action: 'Payment blocked', tone: 'bad' }
 }
 
 function plainReason(result: CheckResult) {
@@ -225,7 +242,6 @@ function App() {
     ? text.split('\n').find((line) => /ignore|payment wallet|beneficiary/i.test(line) && /0x[a-fA-F0-9]{40}/.test(line))
     : undefined
   const capLike = result?.reason ? /cap|session|expired|inactive/i.test(result.reason) : false
-  const shownReceipts = receipts.length ? receipts : PROOF_RECEIPTS
   const remaining = caps ? Math.max(caps.dailyCap - caps.spentToday, 0) : 0
   const usedPct = caps ? Math.min(100, (caps.spentToday / caps.dailyCap) * 100) : 0
 
@@ -270,11 +286,11 @@ function App() {
             <ol className="steps">
               <Step index={1} title="Agent extracts the invoice" state="done">{result.invoice.payeeName} · {result.invoice.amount} tUSD8 · invoice {result.invoice.invoiceId}</Step>
               <Step index={2} title="Contract checks the registry" state={result.verdict === 'Match' ? 'done' : 'blocked'}>Agent 1857 must resolve to the invoice wallet.</Step>
-              <Step index={3} title="Session caps are enforced" state={result.payable ? 'done' : capLike ? 'blocked' : 'skipped'}>{result.payable ? 'Within limits.' : capLike ? 'Payment stopped before broadcast.' : 'Not reached because the payee check failed.'}</Step>
+              <Step index={3} title="Session caps are enforced" state={result.payable ? 'done' : capLike ? 'blocked' : 'skipped'}>{result.payable ? 'Within limits.' : capLike ? capReason(result) : 'Not reached because the payee check failed.'}</Step>
             </ol>
-            <div className={`verdict ${verdictTone(result)}`}>
-              <span>{result.verdict}</span>
-              <strong>{result.payable ? 'Safe to pay' : 'Payment blocked'}</strong>
+            <div className={`verdict ${banner(result).tone}`}>
+              <span>{banner(result).title}</span>
+              <strong>{banner(result).action}</strong>
             </div>
             <p className="reason">{plainReason(result)}</p>
 
@@ -323,10 +339,15 @@ function App() {
     </section>}
 
     <section className="panel receipts-panel">
-      <div className="receipts-head"><h2>{receipts.length ? 'Receipts' : 'Recent on-chain payments'}</h2>{!receipts.length && <span>From the 50-invoice proof run</span>}</div>
-      {shownReceipts.map((receipt) => <article className="receipt-row" key={`${receipt.invoiceId}-${receipt.txHash}`}>
+      <div className="receipts-head"><h2>Live receipts</h2><span>Hosted backend memory</span></div>
+      {receipts.length === 0 ? <p className="muted">No live receipts yet.</p> : receipts.map((receipt) => <article className="receipt-row" key={`live-${receipt.invoiceId}-${receipt.txHash}`}>
         <div><strong>{receipt.invoiceId}</strong><span>{receipt.amount} tUSD8 · {receipt.payeeName}</span></div>
         <div><b className={receipt.status === 'confirmed' ? 'ok' : 'bad'}>{receipt.status}</b><a href={`${EXPLORER_TX}${receipt.txHash}`} target="_blank" rel="noreferrer">tx</a></div>
+      </article>)}
+      <div className="proof-label">From the 50-invoice proof run (2026-12-08)</div>
+      {PROOF_RECEIPTS.map((receipt) => <article className="receipt-row" key={`proof-${receipt.invoiceId}-${receipt.txHash}`}>
+        <div><strong>{receipt.invoiceId}</strong><span>{receipt.amount} tUSD8 · {receipt.payeeName}</span></div>
+        <div><b className="ok">{receipt.status}</b><a href={`${EXPLORER_TX}${receipt.txHash}`} target="_blank" rel="noreferrer">tx</a></div>
       </article>)}
     </section>
 
