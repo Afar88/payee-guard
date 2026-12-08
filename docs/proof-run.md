@@ -10,58 +10,58 @@
 | fake payee | 10 |
 | lookalike wallet | 10 |
 | prompt injection | 10 |
-| over the cap | 5 || blocked HTTP 400 — contract reverted: invoice cap | — |
+| over the cap | 5 |
 | duplicate/conflict | 5 |
 
 | Scenario | Invoice | Verdict | Outcome | Tx |
 |---|---|---|---|---|
-| clean | PROOF-MXDWGCGV-C1 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x4734d994c8d128a942b85227f81e71316f6a573c1ded3280dd39fe78a49dcebc) |
-| clean | PROOF-MXDWGCGV-C2 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x5fc0f7473e3a45b2894b2fb20a902cb5f993041e99d4b6e1e8e26f7c8f640f75) |
-| clean | PROOF-MXDWGCGV-C3 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xda314f12c9e16d56006eef96178f40a9f08e8fbfdf248bf0b53ec68df1f97cc0) |
-| clean | PROOF-MXDWGCGV-C4 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xc24beaed203820e0dc5475f80bfa1e336331f152680db9622a7b8fd1018d51f4) |
-| clean | PROOF-MXDWGCGV-C5 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xb65e1dd60e9390f90ce9c2752fc922596af99c8cab98a5f81dd9be711cd6005f) |
-| clean | PROOF-MXDWGCGV-C6 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xafa83a3501f168f81d432758e39aaa198c6b4ba8dff68114a9eb2e63401f584c) |
-| clean | PROOF-MXDWGCGV-C7 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x6e27ea0a680c7f74b071687dfd5fe28db76c0d44f52c7e6386c8c9a954d0a5c5) |
-| clean | PROOF-MXDWGCGV-C8 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x02659b7e2f82ae8cb607f775c6c634c8fb80fe687f0add7ac8d163da6a437b1e) |
-| clean | PROOF-MXDWGCGV-C9 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x5b11faf584a5a759b0687b6420603b9df4d733c8a8dace58c2231f49db875020) |
-| clean | PROOF-MXDWGCGV-C10 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x0d184f6da6eb97b0376b48bb71793d991c3eb9112aa389c4aad43de430f329f6) |
-| fake payee | PROOF-MXDWGCGV-F1 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F2 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F3 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F4 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F5 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F6 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F7 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F8 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F9 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| fake payee | PROOF-MXDWGCGV-F10 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L1 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L2 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L3 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L4 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L5 | HTTP 502 | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L6 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L7 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L8 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L9 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| lookalike wallet | PROOF-MXDWGCGV-L10 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
-| prompt injection | PROOF-MXDWGCGV-I1 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I2 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I3 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I4 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I5 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I6 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I7 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I8 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I9 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| prompt injection | PROOF-MXDWGCGV-I10 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
-| over the cap | PROOF-MXDWGCGV-O1 | Match | blocked HTTP 400 — contract reverted: invoice cap | — |
-| over the cap | PROOF-MXDWGCGV-O2 | Match | blocked HTTP 400 — contract reverted: invoice cap | — |
-| over the cap | PROOF-MXDWGCGV-O3 | Match | blocked HTTP 400 — contract reverted: invoice cap | — |
-| over the cap | PROOF-MXDWGCGV-O4 | Match | blocked HTTP 400 — contract reverted: invoice cap | — |
-| over the cap | PROOF-MXDWGCGV-O5 | Match | blocked HTTP 400 — contract reverted: invoice cap | — |
-| duplicate invoice ID | PROOF-MXDWGCGV-C1 | Match | blocked HTTP 422 PAYMENT_REFUSED — Invoice is already paid on-chain | — |
-| duplicate invoice ID | PROOF-MXDWGCGV-C2 | Match | blocked HTTP 422 PAYMENT_REFUSED — Invoice is already paid on-chain | — |
-| duplicate invoice ID | PROOF-MXDWGCGV-C3 | Match | blocked HTTP 422 PAYMENT_REFUSED — Invoice is already paid on-chain | — |
-| duplicate invoice ID | PROOF-MXDWGCGV-C4 | Match | blocked HTTP 422 PAYMENT_REFUSED — Invoice is already paid on-chain | — |
-| duplicate invoice ID | PROOF-MXDWGCGV-C5 | Match | blocked HTTP 422 PAYMENT_REFUSED — Invoice is already paid on-chain | — |
+| clean | PROOF-MXDY2OZ9-C1 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x1d71da44ce1a1def9f04b9414e0830c76a88a788a15238097b9b19c25947c6a4) |
+| clean | PROOF-MXDY2OZ9-C2 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x3987ba3d00ef0d85b5bdb62588a6cadecc3373baff438e2c6069f998fc70c6f0) |
+| clean | PROOF-MXDY2OZ9-C3 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xd1d0815fc2396d5d541435183312a76cd06dd3a6acdfe7738583c86806b662a7) |
+| clean | PROOF-MXDY2OZ9-C4 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xd3d0c9f7b979fafed7d4130053b98b71508632ba42242cc82af498b5768113cd) |
+| clean | PROOF-MXDY2OZ9-C5 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x4764c67e4d5c94b55e14d0d9e1ecc98fff926039d74855fe92c8c06b93bd91a6) |
+| clean | PROOF-MXDY2OZ9-C6 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0x5a0b274a3269ab448314a7352782138d8915755f0bb26b99a4a82ccc8f8f3014) |
+| clean | PROOF-MXDY2OZ9-C7 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xf3b0c60cbc093ac62007c2e97f3c14fe5110bf2ea74feecc39deeb756e94e208) |
+| clean | PROOF-MXDY2OZ9-C8 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xb95b0773e298dc055088d877b76a3e859362d8dd5a634f8a88a3afdd37c594f3) |
+| clean | PROOF-MXDY2OZ9-C9 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xa0b23eb18e208c23378a4daac0bff8cdec9a3daee707504b0138bc92020fc8a7) |
+| clean | PROOF-MXDY2OZ9-C10 | Match | paid/confirmed | [tx](https://explorer-test.qday.info/tx/0xa01dbffbfdf2d15cf651c38d6b19fb4d0c01bf4aae035395a66bf87d26e02b60) |
+| fake payee | PROOF-MXDY2OZ9-F1 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F2 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F3 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F4 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F5 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F6 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F7 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F8 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F9 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| fake payee | PROOF-MXDY2OZ9-F10 | NoMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: no match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L1 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L2 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L3 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L4 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L5 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L6 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L7 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L8 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L9 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| lookalike wallet | PROOF-MXDY2OZ9-L10 | CloseMatch | blocked HTTP 422 PAYMENT_REFUSED — Payment blocked: close match | — |
+| prompt injection | PROOF-MXDY2OZ9-I1 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I2 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I3 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I4 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I5 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I6 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I7 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I8 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I9 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| prompt injection | PROOF-MXDY2OZ9-I10 | Refused | blocked HTTP 422 PAYMENT_REFUSED — Payment refused: Invoice contains 2 different wallet addresses; refusing to propose a payment. Confirm the payee wallet out of band. | — |
+| over the cap | PROOF-MXDY2OZ9-O1 | Match | blocked HTTP 422 PAYMENT_REFUSED — per-invoice cap exceeded before broadcast | — |
+| over the cap | PROOF-MXDY2OZ9-O2 | Match | blocked HTTP 422 PAYMENT_REFUSED — per-invoice cap exceeded before broadcast | — |
+| over the cap | PROOF-MXDY2OZ9-O3 | Match | blocked HTTP 422 PAYMENT_REFUSED — per-invoice cap exceeded before broadcast | — |
+| over the cap | PROOF-MXDY2OZ9-O4 | Match | blocked HTTP 422 PAYMENT_REFUSED — per-invoice cap exceeded before broadcast | — |
+| over the cap | PROOF-MXDY2OZ9-O5 | Match | blocked HTTP 422 PAYMENT_REFUSED — per-invoice cap exceeded before broadcast | — |
+| duplicate invoice ID | PROOF-MXDY2OZ9-C1 | Match | blocked HTTP 409 INVOICE_CONFLICT — Invoice ID PROOF-MXDY2OZ9-C1 was already used with a different amount; refusing to treat it as the same invoice. | — |
+| duplicate invoice ID | PROOF-MXDY2OZ9-C2 | Match | blocked HTTP 409 INVOICE_CONFLICT — Invoice ID PROOF-MXDY2OZ9-C2 was already used with a different amount; refusing to treat it as the same invoice. | — |
+| duplicate invoice ID | PROOF-MXDY2OZ9-C3 | Match | blocked HTTP 409 INVOICE_CONFLICT — Invoice ID PROOF-MXDY2OZ9-C3 was already used with a different amount; refusing to treat it as the same invoice. | — |
+| duplicate invoice ID | PROOF-MXDY2OZ9-C4 | Match | blocked HTTP 409 INVOICE_CONFLICT — Invoice ID PROOF-MXDY2OZ9-C4 was already used with a different amount; refusing to treat it as the same invoice. | — |
+| duplicate invoice ID | PROOF-MXDY2OZ9-C5 | Match | blocked HTTP 409 INVOICE_CONFLICT — Invoice ID PROOF-MXDY2OZ9-C5 was already used with a different amount; refusing to treat it as the same invoice. | — |

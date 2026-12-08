@@ -47,7 +47,8 @@ async function one(scenario: string, invoiceId: string, text: string): Promise<R
 }
 
 function conciseReason(reason: string) {
-  if (/invoice cap/i.test(reason)) return 'contract reverted: invoice cap'
+  if (/per-invoice cap/i.test(reason)) return 'per-invoice cap exceeded before broadcast'
+  if (/remaining daily cap/i.test(reason)) return 'remaining daily cap too low before broadcast'
   if (/already paid on-chain/i.test(reason)) return 'invoice already paid on-chain'
   return reason.replace(/\s+/g, ' ').trim().slice(0, 220)
 }
