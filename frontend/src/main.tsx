@@ -334,8 +334,9 @@ function App() {
       <div><strong>How it works:</strong> invoice text is parsed as data, the contract verifies the payee against ERC-8004 agent 1857, and session caps stop unsafe payments before broadcast.</div>
       <nav>
         <a href={`${EXPLORER_ADDRESS}${CONTRACT}`} target="_blank" rel="noreferrer">PayeeGuard contract</a>
-        <a href="https://explorer-test.qday.info/address/0x389C7188BE95d24371cD6189AA2fda39E0305CB3" target="_blank" rel="noreferrer">Registry agent 1857</a>
+        <a href="https://explorer-test.qday.info/address/0xF45E7f39Caba1d2055f613970575a7e7069636Be" target="_blank" rel="noreferrer">Registry agent 1857</a>
         <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub repo</a>
+        <a href={`${REPO_URL}#how-it-works`} target="_blank" rel="noreferrer">How it works</a>
       </nav>
     </footer>
   </main>
