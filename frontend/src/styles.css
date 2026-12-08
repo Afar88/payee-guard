@@ -57,7 +57,6 @@ textarea { resize: vertical; line-height: 1.45; min-height: 250px; }
 .step p { margin: 3px 0 0; color: #9db5a4; font-size: .84rem; line-height: 1.35; }
 .muted { color: #9db5a4; }
 
-@media (min-width: 821px) { .verdict-panel { position: sticky; top: 16px; } }
 .verdict { border-radius: 18px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid; flex-wrap: wrap; }
 .verdict span { font-size: clamp(1.5rem, 5vw, 2.1rem); font-weight: 950; letter-spacing: -.035em; white-space: nowrap; }
 .verdict strong { font-size: .95rem; text-transform: uppercase; letter-spacing: .07em; }
