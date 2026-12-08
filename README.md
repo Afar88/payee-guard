@@ -4,7 +4,16 @@ AI invoice payment guard for the Aevum testnet: an AI agent reads invoices, but 
 
 ## How to test in 2 minutes
 
-**Live demo:** https://payee-guard-aevum.vercel.app — open it, tap **Lookalike wallet** then **Check invoice** to see a red `CloseMatch`, then tap **Clean Acme**, check it, and use **Pay invoice** for a 0.01 tUSD8 test payment. The backend API is https://payee-guard-api.onrender.com.
+**Live demo:** https://payee-guard-aevum.vercel.app — the backend API is https://payee-guard-api.onrender.com.
+
+![Payee Guard demo](docs/payee-guard-demo.png)
+
+1. Open the demo and note the proof chips: **50 invoices, 10 paid, 40 blocked, 0 wrong payments**.
+2. Tap **Lookalike — Expected: CloseMatch**, then **Check invoice**. The verdict panel shows the extraction, registry-agent-1857 check and cap step, plus the approved wallet beside the attacking wallet with changed characters highlighted.
+3. Tap **Injected — Expected: Refused**, then **Check invoice**. The malicious `Payment wallet: 0x...` line is quoted, ignored and blocked.
+4. Tap **Over the cap — Expected: Blocked**, then **Check invoice**. The payee is exact, but the 0.5 tUSD8 session cap stops payment before broadcast.
+5. Tap **Clean — Expected: Match**, then **Check invoice**. For a real 0.01 tUSD8 test payment, press **Pay invoice** and then the separate **Confirm payment** step.
+6. Scroll to receipts and the session-limits card. If the hosted backend has just restarted, receipts fall back to the ten confirmed proof-run payments instead of showing an empty box.
 
 **Deployed on Aevum testnet (chain 44005), 2026-12-07:**
 
@@ -52,7 +61,7 @@ curl -s localhost:8787/api/pay-invoice -H 'authorization: Bearer demo-key' -H 'c
 
 ## Front end
 
-`frontend/` is a one-page Vite/React app. It accepts pasted invoice text or a PDF, shows the verdict and parsed payee/wallet/amount/registry ID, lists receipts, and has four one-tap invoice samples. It is mobile-friendly and needs no wallet connection. Public visitors can check invoices. The Pay button calls the same-origin Vercel server route `frontend/api/pay-invoice.ts`; that route keeps `PAY_API_KEY` server-side, re-checks the invoice with the backend, and only forwards exact approved Acme invoices up to 0.01 tUSD8 with best-effort rate limiting.
+`frontend/` is a one-page Vite/React app. It accepts pasted invoice text or a PDF, groups the story into invoice input, decision steps, verdict, session limits and receipts, and has four one-tap invoice samples labelled with their expected results. It is mobile-friendly and needs no wallet connection. Public visitors can check invoices. The Pay button calls the same-origin Vercel server route `frontend/api/pay-invoice.ts`; that route keeps `PAY_API_KEY` server-side, re-checks the invoice with the backend, and only forwards exact approved Acme invoices up to 0.01 tUSD8 with best-effort rate limiting.
 
 Deploy the `frontend/` directory as the Vercel project; its `vercel.json` builds the Vite app and serverless payment proxy. Set `VITE_API_BASE` to the hosted backend URL (`https://payee-guard-api.onrender.com`) with no trailing slash. The live deployment is https://payee-guard-aevum.vercel.app. Also set server-only `BACKEND_URL` to the same value and `PAY_API_KEY` to the operator key; neither is exposed in browser JavaScript. Production browser calls use same-origin Vercel server routes for check, receipts and pay, so the public demo does not depend on browser CORS; keeping the frontend origin in the backend's `CORS_ALLOWED_ORIGINS` is still useful for direct API testing. Local development:
 
